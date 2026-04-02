@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☕ The Daily Grind — Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --espresso:  #1c0f06;
+  --roast:     #3b1f0c;
+  --latte:     #6b3f1e;
+  --caramel:   #b8722a;
+  --gold:      #d4943a;
+  --cream:     #fdf6ee;
+  --parchment: #f5e9d8;
+  --tan:       #e8d5be;
+  --yellow-hl: #fff7d6;
+  --disc-bg:   #fff3e0;
+  --disc-fg:   #c45e00;
+  --green-dk:  #1b4d1e;
+  --green-md:  #2d7a32;
+  --green-lt:  #e8f5e9;
+  --red:       #b71c1c;
+  --red-lt:    #ffebee;
+  --blue:      #1565c0;
+  --white:     #ffffff;
+  --grey-lt:   #f7f3ef;
+  --grey-md:   #c8bfb5;
+  --shadow-sm: 0 2px 8px rgba(60,30,10,.10);
+  --shadow-md: 0 6px 24px rgba(60,30,10,.14);
+  --shadow-lg: 0 16px 48px rgba(60,30,10,.20);
+  --radius:    12px;
+  --rsm:       7px;
+
+  /* payment mode colours */
+  --cash-bg:   #e8f5e9; --cash-fg:   #1b5e20; --cash-border: #a5d6a7;
+  --gpay-bg:   #e3f2fd; --gpay-fg:   #0d47a1; --gpay-border: #90caf9;
+  --swiggy-bg: #fff3e0; --swiggy-fg: #e65100; --swiggy-border:#ffcc80;
+  --zomato-bg: #ffebee; --zomato-fg: #b71c1c; --zomato-border:#ef9a9a;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:'Instrument Sans',sans-serif;background:var(--cream);color:var(--espresso);min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--espresso);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:var(--shadow-md)}
+.topbar-brand{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--gold);white-space:nowrap}
+.topbar-brand span{color:var(--cream);font-size:.8rem;font-family:'Instrument Sans',sans-serif;margin-left:8px;opacity:.55;font-weight:400}
+.nav-tabs{display:flex;gap:3px}
+.nav-tab{padding:6px 16px;border-radius:6px;font-size:.78rem;font-weight:600;cursor:pointer;color:rgba(255,255,255,.5);border:none;background:transparent;transition:all .15s;letter-spacing:.04em;text-transform:uppercase}
+.nav-tab:hover{color:var(--cream);background:rgba(255,255,255,.08)}
+.nav-tab.active{color:var(--espresso);background:var(--gold)}
+
+/* ── PAGES ── */
+.page{display:none;padding:22px 24px;max-width:1300px;margin:0 auto;width:100%}
+.page.active{display:block}
+.page-heading{margin-bottom:18px;display:flex;align-items:baseline;gap:12px}
+.page-heading h1{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--espresso)}
+.page-heading .sub{font-size:.83rem;color:var(--latte);font-style:italic}
+
+/* ── ORDER TABS BAR ── */
+.order-tabs-bar{display:flex;align-items:center;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.order-tab-btn{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px;
+  border-radius:var(--rsm);
+  border:2px solid var(--tan);
+  background:var(--white);
+  font-family:'Instrument Sans',sans-serif;
+  font-size:.82rem;font-weight:600;
+  cursor:pointer;color:var(--latte);
+  transition:all .15s;
+  position:relative;
+}
+.order-tab-btn:hover{border-color:var(--caramel);color:var(--roast)}
+.order-tab-btn.active{border-color:var(--roast);background:var(--roast);color:var(--cream)}
+.order-tab-btn .tab-label{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.order-tab-btn .tab-total{font-family:'DM Mono',monospace;font-size:.76rem;opacity:.75}
+.order-tab-btn .tab-close{
+  margin-left:2px;width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;cursor:pointer;
+  background:rgba(0,0,0,.12);transition:background .12s;
+}
+.order-tab-btn .tab-close:hover{background:var(--red);color:white}
+.order-tab-btn.active .tab-close{background:rgba(255,255,255,.18)}
+.order-tab-btn .pay-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.pay-dot.cash   {background:var(--cash-fg)}
+.pay-dot.gpay   {background:var(--gpay-fg)}
+.pay-dot.swiggy {background:var(--swiggy-fg)}
+.pay-dot.zomato {background:var(--zomato-fg)}
+.pay-dot.none   {background:var(--grey-md)}
+
+.new-order-tab-btn{
+  padding:7px 14px;border-radius:var(--rsm);
+  border:2px dashed var(--grey-md);background:transparent;
+  font-family:'Instrument Sans',sans-serif;font-size:.82rem;font-weight:600;
+  color:var(--grey-md);cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.new-order-tab-btn:hover{border-color:var(--caramel);color:var(--caramel)}
+.new-order-tab-btn:disabled{opacity:.35;cursor:not-allowed}
+
+/* ── ORDER PANELS ── */
+.order-panel{display:none}
+.order-panel.active{display:block}
+
+/* ── ORDER META ── */
+.order-meta{display:grid;grid-template-columns:140px 1fr auto 160px 140px;gap:12px;margin-bottom:16px;align-items:end}
+.meta-field label{display:block;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--latte);margin-bottom:4px}
+.meta-field input{width:100%;padding:8px 11px;border:2px solid var(--tan);border-radius:var(--rsm);font-family:'DM Mono',monospace;font-size:.92rem;font-weight:500;color:var(--espresso);background:var(--yellow-hl);transition:border-color .15s;outline:none}
+.meta-field input:focus{border-color:var(--caramel)}
+.meta-field input[readonly]{background:var(--grey-lt);color:var(--latte);cursor:default}
+.meta-field input.order-num-input{font-size:1.1rem;font-weight:600;color:var(--roast)}
+
+/* ── PAYMENT MODE ── */
+.pay-mode-group{display:flex;gap:6px;flex-wrap:wrap}
+.pay-mode-btn{
+  padding:7px 13px;border-radius:var(--rsm);
+  border:2px solid var(--tan);background:var(--white);
+  font-family:'Instrument Sans',sans-serif;font-size:.8rem;font-weight:600;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;
+}
+.pay-mode-btn:hover{border-color:var(--grey-md)}
+.pay-mode-btn.selected-cash  {background:var(--cash-bg);border-color:var(--cash-border);color:var(--cash-fg)}
+.pay-mode-btn.selected-gpay  {background:var(--gpay-bg);border-color:var(--gpay-border);color:var(--gpay-fg)}
+.pay-mode-btn.selected-swiggy{background:var(--swiggy-bg);border-color:var(--swiggy-border);color:var(--swiggy-fg)}
+.pay-mode-btn.selected-zomato{background:var(--zomato-bg);border-color:var(--zomato-border);color:var(--zomato-fg)}
+
+/* ── ITEMS TABLE ── */
+.items-table-wrap{overflow-x:auto;border-radius:var(--rsm);border:1px solid var(--tan)}
+table.items{width:100%;border-collapse:collapse;font-size:.87rem}
+table.items thead tr{background:var(--roast)}
+table.items thead th{padding:9px 9px;color:var(--cream);font-size:.69rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;text-align:left;white-space:nowrap}
+table.items thead th.num{text-align:right}
+table.items thead th.ctr{text-align:center}
+table.items thead th.disc-h{background:#5a2d0c}
+table.items tbody tr{border-bottom:1px solid var(--parchment);transition:background .1s}
+table.items tbody tr:last-child{border-bottom:none}
+table.items tbody tr:hover{background:var(--grey-lt)}
+table.items td{padding:6px 7px;vertical-align:middle}
+table.items td input,table.items td select{width:100%;padding:5px 8px;border:1.5px solid transparent;border-radius:4px;font-family:'Instrument Sans',sans-serif;font-size:.87rem;color:var(--espresso);background:transparent;outline:none;transition:border-color .13s,background .13s}
+table.items td input:focus,table.items td select:focus{border-color:var(--caramel);background:var(--yellow-hl)}
+td.auto-cell{font-size:.8rem;color:#999;font-style:italic;font-family:'DM Mono',monospace;text-align:center}
+td.amount-cell{font-family:'DM Mono',monospace;font-weight:500;font-size:.9rem;color:var(--roast);text-align:right;white-space:nowrap}
+td.disc-cell input{background:var(--disc-bg)!important;color:var(--disc-fg)!important;text-align:center;font-weight:600}
+td.disc-cell input:focus{border-color:var(--disc-fg)!important}
+td.disc-amt{font-family:'DM Mono',monospace;font-size:.8rem;color:var(--disc-fg);text-align:right;background:var(--disc-bg);white-space:nowrap}
+td.del-cell{text-align:center;width:34px}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--grey-md);font-size:1rem;padding:2px 5px;border-radius:4px;transition:color .13s,background .13s}
+.del-btn:hover{color:var(--red);background:var(--red-lt)}
+.item-select-wrap{position:relative}
+.item-select-wrap select{appearance:none;padding-right:22px;cursor:pointer}
+.item-select-wrap::after{content:'▾';position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:.72rem;color:var(--caramel);pointer-events:none}
+
+.add-row-btn{margin-top:10px;padding:8px 16px;border:2px dashed var(--tan);border-radius:var(--rsm);background:transparent;color:var(--latte);font-family:'Instrument Sans',sans-serif;font-size:.83rem;font-weight:600;cursor:pointer;width:100%;transition:all .14s}
+.add-row-btn:hover{border-color:var(--caramel);color:var(--caramel);background:var(--parchment)}
+
+/* ── TOTALS ── */
+.order-footer{display:flex;gap:20px;align-items:flex-start;margin-top:16px;flex-wrap:wrap}
+.totals-inner{min-width:300px;background:var(--grey-lt);border-radius:var(--radius);border:1px solid var(--tan);overflow:hidden}
+.totals-row{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid var(--tan);font-size:.88rem}
+.totals-row:last-child{border-bottom:none}
+.totals-row.discount{background:var(--disc-bg);color:var(--disc-fg)}
+.totals-row.gst-row{font-size:.83rem;color:#666}
+.totals-row.grand{background:var(--espresso);color:var(--cream);font-size:1.05rem;padding:13px 16px}
+.totals-label{font-weight:600}
+.totals-value{font-family:'DM Mono',monospace;font-weight:500}
+.gst-input-wrap{display:flex;align-items:center;gap:7px}
+.gst-input{width:58px;padding:3px 7px;border:1.5px solid var(--tan);border-radius:4px;font-family:'DM Mono',monospace;font-size:.86rem;text-align:center;outline:none;background:var(--yellow-hl);color:var(--roast);font-weight:600}
+.gst-input:focus{border-color:var(--caramel)}
+
+.actions-col{display:flex;flex-direction:column;gap:9px;flex:1;min-width:200px}
+
+/* ── BUTTONS ── */
+.btn{padding:10px 20px;border-radius:var(--rsm);font-family:'Instrument Sans',sans-serif;font-size:.86rem;font-weight:600;letter-spacing:.02em;cursor:pointer;border:none;transition:all .15s;display:flex;align-items:center;gap:6px;justify-content:center}
+.btn-primary{background:var(--espresso);color:var(--gold);box-shadow:var(--shadow-sm)}
+.btn-primary:hover{background:var(--roast);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-secondary{background:var(--parchment);color:var(--roast);border:1.5px solid var(--tan)}
+.btn-secondary:hover{background:var(--tan)}
+.btn-danger{background:var(--red-lt);color:var(--red);border:1.5px solid #f5c6c6}
+.btn-danger:hover{background:#ffd7d7}
+.btn-green{background:var(--green-lt);color:var(--green-dk);border:1.5px solid #b8debb}
+.btn-green:hover{background:#d0edcf}
+.btn-full{width:100%}
+
+/* ── BILL MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(28,15,6,.55);backdrop-filter:blur(3px);z-index:300;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-lg);width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.modal-actions{padding:14px 20px;display:flex;gap:9px;border-top:1px solid var(--tan);background:var(--grey-lt);border-radius:0 0 var(--radius) var(--radius)}
+
+/* ── RECEIPT ── */
+.receipt{padding:26px 28px 18px;font-family:'Instrument Sans',sans-serif}
+.receipt-header{text-align:center;margin-bottom:16px}
+.receipt-cafe-name{font-family:'DM Serif Display',serif;font-size:1.55rem;color:var(--roast);margin-bottom:2px}
+.receipt-tagline{font-size:.8rem;color:var(--latte);font-style:italic}
+.receipt-address{font-size:.73rem;color:#aaa;margin-top:4px}
+.receipt-divider{border:none;border-top:2px solid var(--roast);margin:11px 0 7px}
+.receipt-divider.thin{border-top:1px dashed var(--grey-md);margin:7px 0}
+.receipt-meta{display:flex;justify-content:space-between;font-size:.81rem;margin-bottom:12px}
+.receipt-meta strong{color:var(--espresso);font-weight:600}
+.receipt-pay-badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.73rem;font-weight:700;margin-top:4px;letter-spacing:.04em;text-transform:uppercase}
+.receipt-table{width:100%;border-collapse:collapse;font-size:.83rem;margin-bottom:5px}
+.receipt-table th{text-align:left;padding:4px 5px;border-bottom:1px solid var(--espresso);font-size:.69rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--latte)}
+.receipt-table th:last-child,.receipt-table td:last-child{text-align:right}
+.receipt-table td{padding:5px 5px;border-bottom:1px solid var(--parchment)}
+.receipt-table td.disc-tag{font-size:.7rem;color:var(--disc-fg);font-style:italic;padding-top:1px;padding-bottom:3px}
+.receipt-totals{margin-top:9px}
+.receipt-total-row{display:flex;justify-content:space-between;padding:4px 0;font-size:.86rem;border-bottom:1px solid var(--parchment)}
+.receipt-total-row.discount{color:var(--disc-fg);font-size:.82rem}
+.receipt-total-row.gst{color:#888;font-size:.82rem}
+.receipt-total-row.grand{border-bottom:none;border-top:2px solid var(--espresso);margin-top:3px;padding-top:9px;font-size:1.02rem;font-weight:700;color:var(--espresso);font-family:'DM Mono',monospace}
+.receipt-footer{text-align:center;margin-top:16px;font-size:.75rem;color:#bbb;font-style:italic;line-height:1.6}
+
+/* ── DATABASE ── */
+.db-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.db-search{flex:1;min-width:180px;padding:8px 13px;border:1.5px solid var(--tan);border-radius:var(--rsm);font-family:'Instrument Sans',sans-serif;font-size:.87rem;outline:none;background:var(--white);color:var(--espresso)}
+.db-search:focus{border-color:var(--caramel)}
+.db-filter-group{display:flex;gap:5px;flex-wrap:wrap}
+.db-filter-btn{padding:6px 12px;border-radius:999px;border:1.5px solid var(--tan);background:var(--white);font-size:.76rem;font-weight:600;cursor:pointer;transition:all .13s;color:var(--latte)}
+.db-filter-btn.active{background:var(--roast);color:var(--cream);border-color:var(--roast)}
+.db-filter-btn.f-cash{}.db-filter-btn.f-cash.active{background:var(--cash-fg);border-color:var(--cash-fg)}
+.db-filter-btn.f-gpay.active{background:var(--gpay-fg);border-color:var(--gpay-fg)}
+.db-filter-btn.f-swiggy.active{background:var(--swiggy-fg);border-color:var(--swiggy-fg)}
+.db-filter-btn.f-zomato.active{background:var(--zomato-fg);border-color:var(--zomato-fg)}
+
+.db-stats{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.stat-pill{background:var(--white);border:1px solid var(--tan);border-radius:999px;padding:5px 14px;font-size:.8rem;font-weight:600;color:var(--latte);display:flex;align-items:center;gap:5px}
+.stat-pill strong{color:var(--espresso);font-family:'DM Mono',monospace}
+.stat-pill.cash-pill{border-color:var(--cash-border);background:var(--cash-bg);color:var(--cash-fg)}
+.stat-pill.gpay-pill{border-color:var(--gpay-border);background:var(--gpay-bg);color:var(--gpay-fg)}
+.stat-pill.swiggy-pill{border-color:var(--swiggy-border);background:var(--swiggy-bg);color:var(--swiggy-fg)}
+.stat-pill.zomato-pill{border-color:var(--zomato-border);background:var(--zomato-bg);color:var(--zomato-fg)}
+
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow-sm);border:1px solid var(--tan);overflow:hidden}
+.card-header{padding:14px 20px;background:var(--roast);color:var(--cream);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-title{font-family:'DM Serif Display',serif;font-size:1rem}
+.card-body{padding:18px 20px}
+
+table.db-table{width:100%;border-collapse:collapse;font-size:.82rem}
+table.db-table thead tr{background:var(--roast)}
+table.db-table thead th{padding:9px 11px;color:var(--cream);font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;text-align:left;white-space:nowrap}
+table.db-table tbody tr{border-bottom:1px solid var(--parchment);transition:background .1s}
+table.db-table tbody tr:hover{background:var(--grey-lt)}
+table.db-table tbody tr.order-first{background:#f9f4ef}
+table.db-table td{padding:7px 11px;vertical-align:middle}
+table.db-table td.mono{font-family:'DM Mono',monospace}
+table.db-table td.disc{color:var(--disc-fg);font-family:'DM Mono',monospace}
+.pay-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.pay-badge.cash{background:var(--cash-bg);color:var(--cash-fg)}
+.pay-badge.gpay{background:var(--gpay-bg);color:var(--gpay-fg)}
+.pay-badge.swiggy{background:var(--swiggy-bg);color:var(--swiggy-fg)}
+.pay-badge.zomato{background:var(--zomato-bg);color:var(--zomato-fg)}
+.empty-state{text-align:center;padding:44px;color:var(--grey-md)}
+.empty-state .icon{font-size:2.2rem;margin-bottom:8px}
+
+/* ── MENU ── */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.menu-card{background:var(--white);border:1.5px solid var(--tan);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:box-shadow .13s}
+.menu-card:hover{box-shadow:var(--shadow-sm)}
+.menu-card-name{font-weight:600;font-size:.9rem;color:var(--espresso)}
+.menu-card-cat{font-size:.74rem;color:var(--latte);margin-top:1px}
+.menu-card-price{font-family:'DM Mono',monospace;font-size:.98rem;font-weight:500;color:var(--green-dk)}
+.menu-edit-input{width:78px;padding:4px 7px;border:1.5px solid var(--tan);border-radius:4px;font-family:'DM Mono',monospace;font-size:.88rem;text-align:right;outline:none;color:var(--green-dk);font-weight:600}
+.menu-edit-input:focus{border-color:var(--caramel);background:var(--yellow-hl)}
+.avail-toggle{width:34px;height:19px;border-radius:999px;border:none;cursor:pointer;position:relative;transition:background .18s;flex-shrink:0}
+.avail-toggle::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:white;transition:transform .18s}
+.avail-toggle.on{background:var(--green-md)}.avail-toggle.off{background:var(--grey-md)}
+.avail-toggle.on::after{transform:translateX(15px)}
+
+/* ── TOASTS ── */
+.toast-container{position:fixed;bottom:22px;right:22px;z-index:400;display:flex;flex-direction:column;gap:7px}
+.toast{padding:11px 18px;border-radius:var(--rsm);font-size:.86rem;font-weight:600;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:7px;animation:slideIn .2s ease-out;max-width:300px}
+.toast.success{background:var(--green-dk);color:white}
+.toast.error{background:var(--red);color:white}
+.toast.info{background:var(--espresso);color:var(--gold)}
+@keyframes slideIn{from{transform:translateX(50px);opacity:0}to{transform:none;opacity:1}}
+
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--tan);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--grey-md)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">☕ The Daily Grind <span>Café Billing</span></div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('order',this)">Orders</button>
+    <button class="nav-tab"        onclick="switchTab('database',this)">Database</button>
+    <button class="nav-tab"        onclick="switchTab('menu',this)">Menu</button>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════════ ORDER PAGE ══════════════════════════════════ -->
+<div class="page active" id="page-order">
+  <div class="page-heading">
+    <h1>Live Orders</h1>
+    <span class="sub" id="live-order-count">0 open</span>
+  </div>
+
+  <!-- Order tab buttons -->
+  <div class="order-tabs-bar" id="order-tabs-bar">
+    <button class="new-order-tab-btn" id="new-order-tab-btn" onclick="createOrder()">＋ New Order</button>
+  </div>
+
+  <!-- Order panels injected here -->
+  <div id="order-panels"></div>
+</div>
+
+<!-- ══════════════════════════════════ DATABASE PAGE ══════════════════════════════════ -->
+<div class="page" id="page-database">
+  <div class="page-heading"><h1>Order Database</h1><span class="sub">All closed orders</span></div>
+  <div class="db-toolbar">
+    <input type="text" class="db-search" id="db-search" placeholder="Search order #, table, item…" oninput="renderDatabase()">
+    <div class="db-filter-group">
+      <button class="db-filter-btn active" data-filter="all"    onclick="setDbFilter('all',this)">All</button>
+      <button class="db-filter-btn f-cash"   data-filter="cash"   onclick="setDbFilter('cash',this)">💵 Cash</button>
+      <button class="db-filter-btn f-gpay"   data-filter="gpay"   onclick="setDbFilter('gpay',this)">📱 GPay</button>
+      <button class="db-filter-btn f-swiggy" data-filter="swiggy" onclick="setDbFilter('swiggy',this)">🛵 Swiggy</button>
+      <button class="db-filter-btn f-zomato" data-filter="zomato" onclick="setDbFilter('zomato',this)">🍽 Zomato</button>
+    </div>
+    <button class="btn btn-green" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn btn-danger" onclick="clearDatabase()">🗑 Clear All</button>
+  </div>
+  <div class="db-stats" id="db-stats"></div>
+  <div class="card">
+    <div style="overflow-x:auto">
+      <table class="db-table">
+        <thead><tr>
+          <th>Order #</th><th>Date</th><th>Time</th><th>Table/Name</th><th>Payment</th>
+          <th>Item</th><th>Category</th><th>Qty</th><th>Unit Price</th>
+          <th>Disc %</th><th>Disc Amt</th><th>Net Amt</th><th>Notes</th>
+          <th>Subtotal</th><th>Grand Total</th>
+        </tr></thead>
+        <tbody id="db-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ MENU PAGE ══════════════════════════════════ -->
+<div class="page" id="page-menu">
+  <div class="page-heading"><h1>Menu Master</h1><span class="sub">Edit prices · toggle availability</span></div>
+  <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+    <button class="btn btn-secondary" onclick="addMenuItem()">+ Add Item</button>
+    <button class="btn btn-green" onclick="toast('Menu saved ✓','success')">💾 Save</button>
+  </div>
+  <div id="menu-grid" class="menu-grid"></div>
+</div>
+
+<!-- BILL MODAL -->
+<div class="modal-overlay" id="bill-modal">
+  <div class="modal">
+    <div id="receipt-container"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="confirmCloseOrder()">✓ Confirm &amp; Save</button>
+      <button class="btn btn-secondary" onclick="closeBillModal()">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════════════════
+const DB_KEY   = 'cafe_db_v2';
+const MENU_KEY = 'cafe_menu_v2';
+
+const DEFAULT_MENU = [
+  {name:'Espresso',cat:'Coffee',price:80,avail:true},
+  {name:'Double Espresso',cat:'Coffee',price:120,avail:true},
+  {name:'Americano',cat:'Coffee',price:110,avail:true},
+  {name:'Cappuccino',cat:'Coffee',price:150,avail:true},
+  {name:'Latte',cat:'Coffee',price:160,avail:true},
+  {name:'Flat White',cat:'Coffee',price:160,avail:true},
+  {name:'Mocha',cat:'Coffee',price:170,avail:true},
+  {name:'Vietnamese Coffee',cat:'Coffee',price:140,avail:true},
+  {name:'Cold Brew',cat:'Coffee',price:170,avail:true},
+  {name:'Filter Coffee',cat:'Coffee',price:80,avail:true},
+  {name:'Iced Latte',cat:'Coffee',price:180,avail:true},
+  {name:'Masala Chai',cat:'Tea',price:70,avail:true},
+  {name:'Green Tea',cat:'Tea',price:90,avail:true},
+  {name:'Matcha Latte',cat:'Tea',price:180,avail:true},
+  {name:'Iced Lemon Tea',cat:'Tea',price:110,avail:true},
+  {name:'Chamomile Tea',cat:'Tea',price:100,avail:true},
+  {name:'Butter Croissant',cat:'Bakery',price:120,avail:true},
+  {name:'Almond Croissant',cat:'Bakery',price:150,avail:true},
+  {name:'Blueberry Muffin',cat:'Bakery',price:110,avail:true},
+  {name:'Banana Bread',cat:'Bakery',price:130,avail:true},
+  {name:'Chocolate Brownie',cat:'Bakery',price:140,avail:true},
+  {name:'Cinnamon Roll',cat:'Bakery',price:160,avail:true},
+  {name:'Club Sandwich',cat:'Snacks',price:280,avail:true},
+  {name:'Bruschetta',cat:'Snacks',price:220,avail:true},
+  {name:'Cheese Toast',cat:'Snacks',price:180,avail:true},
+  {name:'Caesar Salad',cat:'Snacks',price:260,avail:true},
+  {name:'Veg Wrap',cat:'Snacks',price:240,avail:true},
+  {name:'Mango Smoothie',cat:'Cold Drinks',price:190,avail:true},
+  {name:'Berry Blast',cat:'Cold Drinks',price:200,avail:true},
+  {name:'Fresh Lime Soda',cat:'Cold Drinks',price:90,avail:true},
+  {name:'Watermelon Juice',cat:'Cold Drinks',price:120,avail:true},
+  {name:'Chocolate Shake',cat:'Cold Drinks',price:220,avail:true},
+  {name:'Mineral Water',cat:'Beverages',price:40,avail:true},
+  {name:'Sparkling Water',cat:'Beverages',price:60,avail:true},
+];
+
+const loadMenu = () => { try{ return JSON.parse(localStorage.getItem(MENU_KEY))||DEFAULT_MENU }catch(e){return DEFAULT_MENU} };
+const saveMenu = m  => localStorage.setItem(MENU_KEY, JSON.stringify(m));
+const loadDB   = () => { try{ return JSON.parse(localStorage.getItem(DB_KEY))||[] }catch(e){return []} };
+const saveDB   = r  => localStorage.setItem(DB_KEY, JSON.stringify(r));
+
+function nextOrderNum() {
+  const rows = loadDB();
+  if (!rows.length) return 1;
+  return Math.max(...rows.map(r=>parseInt(r.orderNum)||0)) + 1;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MULTI-ORDER STATE
+// Each order: { id, orderNum, tableName, payMode, gstRate, rows[], date, time }
+// ═══════════════════════════════════════════════════════════════════════
+let orders       = [];   // array of order state objects
+let activeOid    = null; // currently visible order id
+let rowSeq       = 0;    // global row id counter
+let pendingClose = null; // order being previewed in modal
+
+const MAX_ORDERS = 10;
+
+const PAY_MODES = [
+  { key:'cash',   label:'💵 Cash',   },
+  { key:'gpay',   label:'📱 GPay',   },
+  { key:'swiggy', label:'🛵 Swiggy', },
+  { key:'zomato', label:'🍽 Zomato', },
+];
+
+function getOrder(oid)    { return orders.find(o=>o.id===oid) }
+function getActiveOrder() { return getOrder(activeOid) }
+
+// ═══════════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderMenu();
+  renderDatabase();
+  updateNewOrderBtn();
+  // Auto-open one order on start
+  createOrder();
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// TAB SWITCHING (top nav)
+// ═══════════════════════════════════════════════════════════════════════
+function switchTab(tab, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  el.classList.add('active');
+  if (tab==='database') renderDatabase();
+  if (tab==='menu')     renderMenu();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// CREATE / SWITCH / DISCARD ORDER
+// ═══════════════════════════════════════════════════════════════════════
+function createOrder() {
+  if (orders.length >= MAX_ORDERS) { toast('Maximum 10 open orders reached','error'); return; }
+
+  const oid  = 'o' + Date.now();
+  const now  = new Date();
+  const ord  = {
+    id:         oid,
+    orderNum:   nextOrderNum() + orders.length, // tentative — confirmed on close
+    tableName:  '',
+    payMode:    '',
+    gstRate:    5,
+    date:       fmtDate(now),
+    time:       fmtTime(now),
+    itemRows:   [],  // array of row state
+  };
+  orders.push(ord);
+  addItemRow(ord);
+  addItemRow(ord);
+
+  buildOrderPanel(ord);
+  buildOrderTab(ord);
+  switchToOrder(oid);
+  updateNewOrderBtn();
+  updateLiveCount();
+}
+
+function switchToOrder(oid) {
+  activeOid = oid;
+  // Hide all panels, show this one
+  document.querySelectorAll('.order-panel').forEach(p=>p.classList.remove('active'));
+  const panel = document.getElementById('panel-'+oid);
+  if (panel) panel.classList.add('active');
+  // Update tab buttons
+  document.querySelectorAll('.order-tab-btn').forEach(b=>{
+    b.classList.toggle('active', b.dataset.oid===oid);
+  });
+}
+
+function discardOrder(oid) {
+  if (!confirm('Discard this order?')) return;
+  removeOrder(oid);
+}
+
+function removeOrder(oid) {
+  orders = orders.filter(o=>o.id!==oid);
+  document.getElementById('panel-'+oid)?.remove();
+  document.getElementById('tab-'+oid)?.remove();
+
+  if (activeOid === oid) {
+    activeOid = orders.length ? orders[orders.length-1].id : null;
+    if (activeOid) switchToOrder(activeOid);
+  }
+  updateNewOrderBtn();
+  updateLiveCount();
+}
+
+function updateNewOrderBtn() {
+  const btn = document.getElementById('new-order-tab-btn');
+  btn.disabled = orders.length >= MAX_ORDERS;
+  btn.textContent = orders.length >= MAX_ORDERS ? '✕ Max 10 open' : '＋ New Order';
+}
+
+function updateLiveCount() {
+  document.getElementById('live-order-count').textContent =
+    orders.length === 0 ? '0 open' :
+    orders.length === 1 ? '1 open order' : orders.length + ' open orders';
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// BUILD ORDER TAB BUTTON
+// ═══════════════════════════════════════════════════════════════════════
+function buildOrderTab(ord) {
+  const bar = document.getElementById('order-tabs-bar');
+  const btn = document.createElement('button');
+  btn.className   = 'order-tab-btn';
+  btn.id          = 'tab-' + ord.id;
+  btn.dataset.oid = ord.id;
+  btn.onclick     = () => switchToOrder(ord.id);
+  btn.innerHTML   = `
+    <span class="pay-dot none" id="dot-${ord.id}"></span>
+    <span class="tab-label" id="tab-label-${ord.id}">#${ord.orderNum}</span>
+    <span class="tab-total" id="tab-total-${ord.id}">₹0</span>
+    <span class="tab-close" onclick="event.stopPropagation();discardOrder('${ord.id}')" title="Discard">✕</span>
+  `;
+  // Insert before the + button
+  bar.insertBefore(btn, document.getElementById('new-order-tab-btn'));
+}
+
+function refreshTab(oid) {
+  const ord   = getOrder(oid);
+  if (!ord) return;
+  const label = document.getElementById('tab-label-'+oid);
+  const total = document.getElementById('tab-total-'+oid);
+  const dot   = document.getElementById('dot-'+oid);
+  if (label) label.textContent = ord.tableName ? '#'+ord.orderNum+' · '+ord.tableName.slice(0,10) : '#'+ord.orderNum;
+  if (total) total.textContent = '₹' + calcGrand(ord).toFixed(0);
+  if (dot)   { dot.className = 'pay-dot '+(ord.payMode||'none'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// BUILD ORDER PANEL HTML
+// ═══════════════════════════════════════════════════════════════════════
+function buildOrderPanel(ord) {
+  const oid  = ord.id;
+  const div  = document.createElement('div');
+  div.className = 'order-panel';
+  div.id        = 'panel-' + oid;
+
+  const payBtns = PAY_MODES.map(m=>`
+    <button class="pay-mode-btn" id="pay-${oid}-${m.key}"
+            onclick="setPayMode('${oid}','${m.key}')">${m.label}</button>
+  `).join('');
+
+  div.innerHTML = `
+    <!-- Meta row -->
+    <div class="order-meta">
+      <div class="meta-field">
+        <label>Order #</label>
+        <input class="order-num-input" type="text" value="${ord.orderNum}" readonly id="meta-num-${oid}">
+      </div>
+      <div class="meta-field">
+        <label>Table / Customer</label>
+        <input type="text" placeholder="e.g. Table 4 or Priya" id="meta-table-${oid}"
+               oninput="onTableInput('${oid}',this.value)">
+      </div>
+      <div class="meta-field">
+        <label>Payment Mode</label>
+        <div class="pay-mode-group">${payBtns}</div>
+      </div>
+      <div class="meta-field">
+        <label>Date</label>
+        <input type="text" readonly value="${ord.date}" id="meta-date-${oid}">
+      </div>
+      <div class="meta-field">
+        <label>Time</label>
+        <input type="text" readonly value="${ord.time}" id="meta-time-${oid}">
+      </div>
+    </div>
+
+    <!-- Items table -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Items</span>
+        <span style="font-size:.75rem;opacity:.6">DISC% → enter 10 for 10% off</span>
+      </div>
+      <div style="padding:0">
+        <div class="items-table-wrap">
+          <table class="items">
+            <thead><tr>
+              <th style="width:32px">SN</th>
+              <th style="min-width:200px">Item</th>
+              <th style="width:110px">Category</th>
+              <th style="width:64px" class="ctr">Qty</th>
+              <th style="width:100px" class="num">Unit Price</th>
+              <th style="width:72px" class="ctr disc-h">Disc %</th>
+              <th style="width:100px" class="num disc-h">Disc Amt</th>
+              <th style="width:110px" class="num">Amount</th>
+              <th style="min-width:120px">Notes</th>
+              <th style="width:32px"></th>
+            </tr></thead>
+            <tbody id="tbody-${oid}"></tbody>
+          </table>
+        </div>
+        <div style="padding:10px 14px">
+          <button class="add-row-btn" onclick="addRowToOrder('${oid}')">+ Add Item</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer: totals + actions -->
+    <div class="order-footer">
+      <div class="totals-inner">
+        <div class="totals-row">
+          <span class="totals-label">Subtotal</span>
+          <span class="totals-value" id="tot-sub-${oid}">₹0.00</span>
+        </div>
+        <div class="totals-row discount">
+          <span class="totals-label">Total Discount</span>
+          <span class="totals-value" id="tot-disc-${oid}">₹0.00</span>
+        </div>
+        <div class="totals-row gst-row">
+          <div class="gst-input-wrap">
+            <span class="totals-label">GST</span>
+            <input class="gst-input" type="number" min="0" max="100" value="${ord.gstRate}"
+                   id="gst-${oid}" oninput="onGstChange('${oid}',this.value)"> %
+          </div>
+          <span class="totals-value" id="tot-gst-${oid}">₹0.00</span>
+        </div>
+        <div class="totals-row grand">
+          <span class="totals-label">GRAND TOTAL</span>
+          <span class="totals-value" id="tot-grand-${oid}">₹0.00</span>
+        </div>
+      </div>
+
+      <div class="actions-col">
+        <button class="btn btn-primary btn-full" onclick="openBillModal('${oid}')">✓ Close Order &amp; View Bill</button>
+        <button class="btn btn-secondary btn-full" onclick="discardOrder('${oid}')">✕ Discard Order</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('order-panels').appendChild(div);
+
+  // Render existing rows into the tbody
+  ord.itemRows.forEach(r => renderRow(ord, r));
+  recalcOrder(oid);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// PAY MODE
+// ═══════════════════════════════════════════════════════════════════════
+function setPayMode(oid, mode) {
+  const ord = getOrder(oid);
+  if (!ord) return;
+  ord.payMode = mode;
+  PAY_MODES.forEach(m => {
+    const btn = document.getElementById(`pay-${oid}-${m.key}`);
+    if (btn) btn.className = 'pay-mode-btn' + (m.key===mode ? ` selected-${mode}` : '');
+  });
+  refreshTab(oid);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ITEM ROWS
+// ═══════════════════════════════════════════════════════════════════════
+function addItemRow(ord) {
+  rowSeq++;
+  const r = { rid: 'r'+rowSeq, itemName:'', price:0, cat:'', qty:'', disc:0, notes:'' };
+  ord.itemRows.push(r);
+  return r;
+}
+
+function addRowToOrder(oid) {
+  const ord = getOrder(oid);
+  if (!ord) return;
+  const r = addItemRow(ord);
+  renderRow(ord, r);
+  recalcOrder(oid);
+}
+
+function renderRow(ord, r) {
+  const oid  = ord.id;
+  const rid  = r.rid;
+  const menu = loadMenu().filter(m=>m.avail);
+  const tbody = document.getElementById('tbody-'+oid);
+  if (!tbody) return;
+
+  const sn = tbody.rows.length + 1;
+  const tr = document.createElement('tr');
+  tr.id = rid;
+
+  const opts = menu.map(m =>
+    `<option value="${esc(m.name)}" data-price="${m.price}" data-cat="${esc(m.cat)}"
+      ${m.name===r.itemName?'selected':''}>${esc(m.name)}</option>`
+  ).join('');
+
+  tr.innerHTML = `
+    <td style="text-align:center;font-size:.77rem;color:#bbb;font-family:'DM Mono',monospace">${sn}</td>
+    <td><div class="item-select-wrap">
+      <select onchange="onItemSel('${oid}','${rid}',this)">
+        <option value="">— select —</option>${opts}
+      </select>
+    </div></td>
+    <td class="auto-cell" id="${rid}-cat">${r.cat||'—'}</td>
+    <td><input type="number" min="1" placeholder="1" value="${r.qty||''}"
+               oninput="onFieldChange('${oid}','${rid}','qty',this.value)"
+               style="text-align:center;font-weight:600"></td>
+    <td class="auto-cell" style="text-align:right;font-family:'DM Mono',monospace"
+        id="${rid}-price">${r.price?'₹'+r.price.toFixed(2):'—'}</td>
+    <td class="disc-cell"><input type="number" min="0" max="100" placeholder="0"
+               value="${r.disc||''}"
+               oninput="onFieldChange('${oid}','${rid}','disc',this.value)"></td>
+    <td class="disc-amt" id="${rid}-discamt">—</td>
+    <td class="amount-cell" id="${rid}-amt">—</td>
+    <td><input type="text" placeholder="e.g. no sugar" value="${esc(r.notes||'')}"
+               oninput="onFieldChange('${oid}','${rid}','notes',this.value)"></td>
+    <td class="del-cell"><button class="del-btn" onclick="deleteRow('${oid}','${rid}')">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+
+  // If item pre-selected, populate price cell
+  if (r.price) {
+    const priceEl = document.getElementById(rid+'-price');
+    if (priceEl) priceEl.dataset.price = r.price;
+  }
+  renumberRows(oid);
+}
+
+function onItemSel(oid, rid, sel) {
+  const opt   = sel.options[sel.selectedIndex];
+  const price = parseFloat(opt.dataset.price)||0;
+  const cat   = opt.dataset.cat||'';
+  const name  = opt.value;
+
+  const ord = getOrder(oid);
+  const row = ord?.itemRows.find(r=>r.rid===rid);
+  if (row) { row.itemName=name; row.price=price; row.cat=cat; }
+
+  const catEl   = document.getElementById(rid+'-cat');
+  const priceEl = document.getElementById(rid+'-price');
+  if (catEl)   catEl.textContent   = cat||'—';
+  if (priceEl) { priceEl.textContent = price?'₹'+price.toFixed(2):'—'; priceEl.dataset.price=price; }
+
+  recalcOrder(oid);
+}
+
+function onFieldChange(oid, rid, field, val) {
+  const ord = getOrder(oid);
+  const row = ord?.itemRows.find(r=>r.rid===rid);
+  if (row) row[field] = field==='qty'||field==='disc' ? (parseFloat(val)||0) : val;
+  recalcOrder(oid);
+}
+
+function deleteRow(oid, rid) {
+  const ord = getOrder(oid);
+  if (!ord) return;
+  ord.itemRows = ord.itemRows.filter(r=>r.rid!==rid);
+  document.getElementById(rid)?.remove();
+  renumberRows(oid);
+  recalcOrder(oid);
+}
+
+function renumberRows(oid) {
+  const tbody = document.getElementById('tbody-'+oid);
+  if (!tbody) return;
+  [...tbody.rows].forEach((tr,i)=>{ tr.cells[0].textContent = i+1; });
+}
+
+function onTableInput(oid, val) {
+  const ord = getOrder(oid);
+  if (ord) { ord.tableName = val; refreshTab(oid); }
+}
+
+function onGstChange(oid, val) {
+  const ord = getOrder(oid);
+  if (ord) { ord.gstRate = parseFloat(val)||0; recalcOrder(oid); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RECALC
+// ═══════════════════════════════════════════════════════════════════════
+function calcGrand(ord) {
+  const sub = ord.itemRows.reduce((s,r) => {
+    const gross = r.price * (r.qty||0);
+    const disc  = Math.round(gross*(r.disc||0)/100*100)/100;
+    return s + gross - disc;
+  },0);
+  return sub + Math.round(sub*ord.gstRate/100*100)/100;
+}
+
+function recalcOrder(oid) {
+  const ord = getOrder(oid);
+  if (!ord) return;
+
+  let subtotal=0, totalDisc=0;
+
+  ord.itemRows.forEach(r => {
+    const gross   = r.price * (r.qty||0);
+    const discAmt = Math.round(gross*(r.disc||0)/100*100)/100;
+    const net     = gross - discAmt;
+
+    const daEl = document.getElementById(r.rid+'-discamt');
+    const amEl = document.getElementById(r.rid+'-amt');
+    if (daEl) daEl.textContent = discAmt>0 ? '−₹'+discAmt.toFixed(2) : '—';
+    if (amEl) amEl.textContent = net>0 ? '₹'+net.toFixed(2) : (gross>0?'₹0.00':'—');
+
+    subtotal  += net;
+    totalDisc += discAmt;
+  });
+
+  const gst   = Math.round(subtotal*ord.gstRate/100*100)/100;
+  const grand = subtotal + gst;
+
+  const s = id => document.getElementById(id);
+  if (s(`tot-sub-${oid}`))  s(`tot-sub-${oid}`).textContent  = '₹'+subtotal.toFixed(2);
+  if (s(`tot-disc-${oid}`)) s(`tot-disc-${oid}`).textContent = totalDisc>0?'−₹'+totalDisc.toFixed(2):'₹0.00';
+  if (s(`tot-gst-${oid}`))  s(`tot-gst-${oid}`).textContent  = '₹'+gst.toFixed(2);
+  if (s(`tot-grand-${oid}`))s(`tot-grand-${oid}`).textContent= '₹'+grand.toFixed(2);
+
+  refreshTab(oid);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// BILL MODAL
+// ═══════════════════════════════════════════════════════════════════════
+function openBillModal(oid) {
+  const ord = getOrder(oid);
+  if (!ord) return;
+
+  const table = document.getElementById('meta-table-'+oid)?.value.trim()||'';
+  if (!table) {
+    document.getElementById('meta-table-'+oid)?.focus();
+    toast('Enter a table or customer name', 'error'); return;
+  }
+  if (!ord.payMode) { toast('Select a payment mode (Cash / GPay / Swiggy / Zomato)', 'error'); return; }
+
+  const items = collectItems(ord);
+  if (!items.length) { toast('Add at least one item with a quantity', 'error'); return; }
+
+  // Snapshot time
+  const now = new Date();
+  ord.date  = fmtDate(now);
+  ord.time  = fmtTime(now);
+  ord.tableName = table;
+
+  // Assign a confirmed order number
+  ord.orderNum = nextOrderNum();
+  document.getElementById('meta-num-'+oid).value = ord.orderNum;
+  refreshTab(oid);
+
+  pendingClose = oid;
+  document.getElementById('receipt-container').innerHTML = buildReceiptHTML(ord, items);
+  document.getElementById('bill-modal').classList.add('open');
+}
+
+function closeBillModal() {
+  document.getElementById('bill-modal').classList.remove('open');
+  pendingClose = null;
+}
+
+function confirmCloseOrder() {
+  const oid = pendingClose;
+  if (!oid) return;
+  const ord   = getOrder(oid);
+  if (!ord) return;
+  const items = collectItems(ord);
+  if (!items.length) return;
+
+  // Totals
+  const subtotal  = items.reduce((s,i)=>s+i.net,0);
+  const totalDisc = items.reduce((s,i)=>s+i.discAmt,0);
+  const gst       = Math.round(subtotal*ord.gstRate/100*100)/100;
+  const grand     = subtotal + gst;
+
+  // Write to DB
+  const db = loadDB();
+  let first = true;
+  items.forEach(item => {
+    db.push({
+      orderNum:  ord.orderNum,
+      date:      ord.date,
+      time:      ord.time,
+      tableName: ord.tableName,
+      payMode:   ord.payMode,
+      itemName:  item.name,
+      category:  item.cat,
+      qty:       item.qty,
+      unitPrice: item.price,
+      discPct:   item.disc,
+      discAmt:   item.discAmt,
+      netAmt:    item.net,
+      notes:     item.notes,
+      subtotal:  first ? subtotal  : '',
+      grandTotal:first ? grand     : '',
+    });
+    first = false;
+  });
+  saveDB(db);
+
+  closeBillModal();
+  toast('Order #'+ord.orderNum+' saved ✓', 'success');
+  removeOrder(oid);
+
+  // Auto-open blank order if none left
+  if (orders.length === 0) createOrder();
+}
+
+function collectItems(ord) {
+  return ord.itemRows
+    .filter(r => r.itemName && r.qty > 0)
+    .map(r => {
+      const gross   = r.price * r.qty;
+      const discAmt = Math.round(gross*(r.disc||0)/100*100)/100;
+      return { name:r.itemName, cat:r.cat, qty:r.qty, price:r.price,
+               disc:r.disc||0, discAmt, net:gross-discAmt, notes:r.notes };
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// RECEIPT HTML
+// ═══════════════════════════════════════════════════════════════════════
+function buildReceiptHTML(ord, items) {
+  const subtotal  = items.reduce((s,i)=>s+i.net,0);
+  const totalDisc = items.reduce((s,i)=>s+i.discAmt,0);
+  const gst       = Math.round(subtotal*ord.gstRate/100*100)/100;
+  const grand     = subtotal+gst;
+
+  const payLabels = {cash:'💵 Cash',gpay:'📱 GPay',swiggy:'🛵 Swiggy',zomato:'🍽 Zomato'};
+  const payColors = {cash:'var(--cash-bg);color:var(--cash-fg)',gpay:'var(--gpay-bg);color:var(--gpay-fg)',swiggy:'var(--swiggy-bg);color:var(--swiggy-fg)',zomato:'var(--zomato-bg);color:var(--zomato-fg)'};
+
+  const rows = items.map((item,i) => {
+    const dTag = item.disc>0
+      ? `<tr><td colspan="3" class="disc-tag">↳ ${item.disc}% discount</td><td style="font-size:.7rem;color:var(--disc-fg);text-align:right">−₹${item.discAmt.toFixed(2)}</td></tr>`
+      : '';
+    return `<tr>
+      <td>${i+1}</td>
+      <td>${esc(item.name)}</td>
+      <td style="text-align:right;font-family:'DM Mono',monospace">₹${item.price}×${item.qty}</td>
+      <td style="font-family:'DM Mono',monospace;font-weight:600">₹${item.net.toFixed(2)}</td>
+    </tr>${dTag}`;
+  }).join('');
+
+  const discLine = totalDisc>0
+    ? `<div class="receipt-total-row discount"><span>Total Discount</span><span>−₹${totalDisc.toFixed(2)}</span></div>`
+    : '';
+
+  return `<div class="receipt">
+    <div class="receipt-header">
+      <div class="receipt-cafe-name">☕ The Daily Grind</div>
+      <div class="receipt-tagline">Your Perfect Cup, Every Time</div>
+      <div class="receipt-address">123 Brew Street · +91 98765 43210 · GSTIN: 27AAAAA1234A1ZA</div>
+    </div>
+    <hr class="receipt-divider">
+    <div class="receipt-meta">
+      <div>Order <strong>#${ord.orderNum}</strong><br>Table: <strong>${esc(ord.tableName)}</strong><br>
+        <span class="receipt-pay-badge" style="background:${payColors[ord.payMode]||'#eee'}">${payLabels[ord.payMode]||''}</span>
+      </div>
+      <div style="text-align:right;color:#888">${ord.date}<br>${ord.time}</div>
+    </div>
+    <hr class="receipt-divider thin">
+    <table class="receipt-table">
+      <thead><tr><th>#</th><th>Item</th><th style="text-align:right">Qty×Rate</th><th style="text-align:right">Amt</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <hr class="receipt-divider thin">
+    <div class="receipt-totals">
+      <div class="receipt-total-row"><span>Subtotal</span><span style="font-family:'DM Mono',monospace">₹${subtotal.toFixed(2)}</span></div>
+      ${discLine}
+      <div class="receipt-total-row gst"><span>GST (${ord.gstRate}%)</span><span style="font-family:'DM Mono',monospace">₹${gst.toFixed(2)}</span></div>
+      <div class="receipt-total-row grand"><span>TOTAL</span><span>₹${grand.toFixed(2)}</span></div>
+    </div>
+    <div class="receipt-footer">Thank you for visiting!<br>Please pay at the counter · Computer-generated bill</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// DATABASE
+// ═══════════════════════════════════════════════════════════════════════
+let dbFilter = 'all';
+function setDbFilter(f, el) {
+  dbFilter = f;
+  document.querySelectorAll('.db-filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderDatabase();
+}
+
+function renderDatabase() {
+  const rows  = loadDB();
+  const query = (document.getElementById('db-search')?.value||'').toLowerCase();
+
+  // Stats
+  const orderNums = [...new Set(rows.map(r=>r.orderNum))];
+  const totalRev  = rows.filter(r=>r.grandTotal!=='').reduce((s,r)=>s+(parseFloat(r.grandTotal)||0),0);
+  const totalDisc = rows.reduce((s,r)=>s+(parseFloat(r.discAmt)||0),0);
+  const byPay = (mode) => rows.filter(r=>r.grandTotal!==''&&r.payMode===mode).reduce((s,r)=>s+(parseFloat(r.grandTotal)||0),0);
+
+  document.getElementById('db-stats').innerHTML = `
+    <div class="stat-pill">Orders <strong>${orderNums.length}</strong></div>
+    <div class="stat-pill">Revenue <strong>₹${totalRev.toFixed(2)}</strong></div>
+    <div class="stat-pill">Discounts <strong>₹${totalDisc.toFixed(2)}</strong></div>
+    <div class="stat-pill cash-pill">💵 Cash <strong>₹${byPay('cash').toFixed(2)}</strong></div>
+    <div class="stat-pill gpay-pill">📱 GPay <strong>₹${byPay('gpay').toFixed(2)}</strong></div>
+    <div class="stat-pill swiggy-pill">🛵 Swiggy <strong>₹${byPay('swiggy').toFixed(2)}</strong></div>
+    <div class="stat-pill zomato-pill">🍽 Zomato <strong>₹${byPay('zomato').toFixed(2)}</strong></div>
+  `;
+
+  let filtered = rows.filter(r => {
+    const modeMatch = dbFilter==='all' || r.payMode===dbFilter;
+    const qMatch    = !query || Object.values(r).some(v=>String(v).toLowerCase().includes(query));
+    return modeMatch && qMatch;
+  });
+
+  const tbody = document.getElementById('db-body');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="15"><div class="empty-state"><div class="icon">📋</div><p>${rows.length?'No results match.':'No closed orders yet.'}</p></div></td></tr>`;
+    return;
+  }
+
+  const seen = new Set();
+  tbody.innerHTML = filtered.map(r => {
+    const first = !seen.has(r.orderNum);
+    if (first) seen.add(r.orderNum);
+    const payLabel = {cash:'💵 Cash',gpay:'📱 GPay',swiggy:'🛵 Swiggy',zomato:'🍽 Zomato'}[r.payMode]||r.payMode||'—';
+    return `<tr class="${first?'order-first':''}">
+      <td class="mono">#${r.orderNum}</td>
+      <td>${r.date}</td><td>${r.time}</td>
+      <td>${esc(r.tableName)}</td>
+      <td>${first?`<span class="pay-badge ${r.payMode||''}">${payLabel}</span>`:''}</td>
+      <td><strong>${esc(r.itemName)}</strong></td>
+      <td style="color:var(--latte)">${r.category}</td>
+      <td class="mono" style="text-align:center">${r.qty}</td>
+      <td class="mono" style="text-align:right">₹${(+r.unitPrice||0).toFixed(2)}</td>
+      <td class="disc" style="text-align:center">${r.discPct?r.discPct+'%':'—'}</td>
+      <td class="disc" style="text-align:right">${r.discAmt?'−₹'+(+r.discAmt).toFixed(2):'—'}</td>
+      <td class="mono" style="text-align:right">₹${(+r.netAmt||0).toFixed(2)}</td>
+      <td style="color:#999;font-style:italic;font-size:.79rem">${esc(r.notes||'')}</td>
+      <td class="mono" style="text-align:right">${r.subtotal!==''?'₹'+(+r.subtotal).toFixed(2):''}</td>
+      <td class="mono" style="text-align:right;font-weight:700;color:var(--green-dk)">${r.grandTotal!==''?'₹'+(+r.grandTotal).toFixed(2):''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function exportCSV() {
+  const rows = loadDB();
+  if (!rows.length) { toast('No data to export','error'); return; }
+  const hdrs = ['Order No','Date','Time','Table/Name','Payment','Item','Category','Qty',
+                'Unit Price','Disc %','Disc Amt','Net Amt','Notes','Subtotal','Grand Total'];
+  const csv = [hdrs.join(','), ...rows.map(r=>[
+    r.orderNum,r.date,r.time,`"${(r.tableName||'').replace(/"/g,'""')}"`,
+    r.payMode,`"${(r.itemName||'').replace(/"/g,'""')}"`,r.category,
+    r.qty,r.unitPrice,r.discPct||0,r.discAmt||0,r.netAmt,
+    `"${(r.notes||'').replace(/"/g,'""')}"`,r.subtotal,r.grandTotal
+  ].join(','))].join('\n');
+
+  const a = Object.assign(document.createElement('a'),{
+    href: URL.createObjectURL(new Blob([csv],{type:'text/csv'})),
+    download:`cafe_orders_${new Date().toISOString().slice(0,10)}.csv`
+  });
+  a.click();
+  toast('CSV exported ✓','success');
+}
+
+function clearDatabase() {
+  if (!confirm('Delete ALL order history permanently?')) return;
+  localStorage.removeItem(DB_KEY);
+  renderDatabase();
+  toast('Database cleared','info');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MENU
+// ═══════════════════════════════════════════════════════════════════════
+function renderMenu() {
+  const menu = loadMenu();
+  document.getElementById('menu-grid').innerHTML = menu.map((item,idx)=>`
+    <div class="menu-card">
+      <div style="flex:1">
+        <div class="menu-card-name">${esc(item.name)}</div>
+        <div class="menu-card-cat">${esc(item.cat)}</div>
+      </div>
+      <input class="menu-edit-input" type="number" value="${item.price}" min="0"
+             onchange="updatePrice(${idx},this.value)">
+      <button class="avail-toggle ${item.avail?'on':'off'}"
+              onclick="toggleAvail(${idx})" title="${item.avail?'Available':'Unavailable'}"></button>
+    </div>`).join('');
+}
+
+function updatePrice(idx,val){ const m=loadMenu(); m[idx].price=parseFloat(val)||0; saveMenu(m); }
+function toggleAvail(idx)    { const m=loadMenu(); m[idx].avail=!m[idx].avail; saveMenu(m); renderMenu(); }
+
+function addMenuItem() {
+  const name=prompt('Item name:'); if(!name?.trim()) return;
+  const cat =prompt('Category:')||'Other';
+  const price=parseFloat(prompt('Price (₹):')||'0')||0;
+  const m=loadMenu(); m.push({name:name.trim(),cat:cat.trim(),price,avail:true}); saveMenu(m);
+  renderMenu(); toast(name+' added ✓','success');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════════════
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const fmtDate = d => d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const fmtTime = d => d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true});
+
+function toast(msg,type='info') {
+  const t = Object.assign(document.createElement('div'),{className:`toast ${type}`,
+    innerHTML:`<span>${{success:'✓',error:'✕',info:'ℹ'}[type]||'ℹ'}</span> ${msg}`});
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+document.getElementById('bill-modal').addEventListener('click',function(e){
+  if(e.target===this) closeBillModal();
+});
+</script>
+</body>
+</html>
